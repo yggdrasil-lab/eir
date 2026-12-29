@@ -3,6 +3,7 @@ name: Deploy Eir
 on:
   push:
     branches: ["main"]
+    paths-ignore: ["README.md"]
   workflow_dispatch:
 
 jobs:

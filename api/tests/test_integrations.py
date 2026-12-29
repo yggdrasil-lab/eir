@@ -107,23 +107,23 @@ class TestIntegrationsRouter(EirTestCase):
         )
 
     def test_apple_health_comprehensive_sync_two_days(self) -> None:
-        today = dt.date.today()
+        today = dt.datetime.now(settings.tz).date()
         yesterday = today - dt.timedelta(days=1)
 
-        t_yest_morn = dt.datetime.combine(yesterday, dt.time(7, 30)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t_today_morn = dt.datetime.combine(today, dt.time(7, 45)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t_yest_hr1 = dt.datetime.combine(yesterday, dt.time(12, 0)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t_yest_hr2 = dt.datetime.combine(yesterday, dt.time(12, 5)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t_today_hr1 = dt.datetime.combine(today, dt.time(10, 0)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t_today_hr2 = dt.datetime.combine(today, dt.time(10, 5)).replace(tzinfo=dt.timezone.utc).isoformat()
+        t_yest_morn = dt.datetime.combine(yesterday, dt.time(7, 30)).replace(tzinfo=settings.tz).isoformat()
+        t_today_morn = dt.datetime.combine(today, dt.time(7, 45)).replace(tzinfo=settings.tz).isoformat()
+        t_yest_hr1 = dt.datetime.combine(yesterday, dt.time(12, 0)).replace(tzinfo=settings.tz).isoformat()
+        t_yest_hr2 = dt.datetime.combine(yesterday, dt.time(12, 5)).replace(tzinfo=settings.tz).isoformat()
+        t_today_hr1 = dt.datetime.combine(today, dt.time(10, 0)).replace(tzinfo=settings.tz).isoformat()
+        t_today_hr2 = dt.datetime.combine(today, dt.time(10, 5)).replace(tzinfo=settings.tz).isoformat()
         t_yest_sleep_st = (
             dt.datetime.combine(yesterday - dt.timedelta(days=1), dt.time(23, 0))
-            .replace(tzinfo=dt.timezone.utc)
+            .replace(tzinfo=settings.tz)
             .isoformat()
         )
-        t_yest_sleep_end = dt.datetime.combine(yesterday, dt.time(7, 0)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t_today_sleep_st = dt.datetime.combine(yesterday, dt.time(23, 30)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t_today_sleep_end = dt.datetime.combine(today, dt.time(7, 15)).replace(tzinfo=dt.timezone.utc).isoformat()
+        t_yest_sleep_end = dt.datetime.combine(yesterday, dt.time(7, 0)).replace(tzinfo=settings.tz).isoformat()
+        t_today_sleep_st = dt.datetime.combine(yesterday, dt.time(23, 30)).replace(tzinfo=settings.tz).isoformat()
+        t_today_sleep_end = dt.datetime.combine(today, dt.time(7, 15)).replace(tzinfo=settings.tz).isoformat()
 
         payload = {
             "weight_dates": [t_yest_morn, t_today_morn],
@@ -232,13 +232,13 @@ class TestIntegrationsRouter(EirTestCase):
         self.assertEqual(res.status_code, 422)
 
     def test_apple_health_sync_sleep_stages_and_duration(self) -> None:
-        today = dt.date.today()
-        t1_s = dt.datetime.combine(today, dt.time(1, 0)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t1_e = dt.datetime.combine(today, dt.time(1, 30)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t2_s = dt.datetime.combine(today, dt.time(1, 30)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t2_e = dt.datetime.combine(today, dt.time(2, 30)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t3_s = dt.datetime.combine(today, dt.time(2, 30)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t3_e = dt.datetime.combine(today, dt.time(2, 45)).replace(tzinfo=dt.timezone.utc).isoformat()
+        today = dt.datetime.now(settings.tz).date()
+        t1_s = dt.datetime.combine(today, dt.time(1, 0)).replace(tzinfo=settings.tz).isoformat()
+        t1_e = dt.datetime.combine(today, dt.time(1, 30)).replace(tzinfo=settings.tz).isoformat()
+        t2_s = dt.datetime.combine(today, dt.time(1, 30)).replace(tzinfo=settings.tz).isoformat()
+        t2_e = dt.datetime.combine(today, dt.time(2, 30)).replace(tzinfo=settings.tz).isoformat()
+        t3_s = dt.datetime.combine(today, dt.time(2, 30)).replace(tzinfo=settings.tz).isoformat()
+        t3_e = dt.datetime.combine(today, dt.time(2, 45)).replace(tzinfo=settings.tz).isoformat()
 
         payload = {
             "sleep_start_dates": f"{t1_s}\n{t2_s}\n{t3_s}",
@@ -291,15 +291,15 @@ class TestIntegrationsRouter(EirTestCase):
         self.assertEqual(samples[1].extra.get("stage"), "Deep")
 
     def test_apple_health_sync_smart_step_deduplication(self) -> None:
-        today = dt.date.today()
-        w1_s = dt.datetime.combine(today, dt.time(12, 0)).replace(tzinfo=dt.timezone.utc).isoformat()
-        w1_e = dt.datetime.combine(today, dt.time(12, 10)).replace(tzinfo=dt.timezone.utc).isoformat()
-        w2_s = dt.datetime.combine(today, dt.time(12, 10)).replace(tzinfo=dt.timezone.utc).isoformat()
-        w2_e = dt.datetime.combine(today, dt.time(12, 20)).replace(tzinfo=dt.timezone.utc).isoformat()
-        p_ov_s = dt.datetime.combine(today, dt.time(12, 5)).replace(tzinfo=dt.timezone.utc).isoformat()
-        p_ov_e = dt.datetime.combine(today, dt.time(12, 15)).replace(tzinfo=dt.timezone.utc).isoformat()
-        p_ch_s = dt.datetime.combine(today, dt.time(8, 0)).replace(tzinfo=dt.timezone.utc).isoformat()
-        p_ch_e = dt.datetime.combine(today, dt.time(8, 15)).replace(tzinfo=dt.timezone.utc).isoformat()
+        today = dt.datetime.now(settings.tz).date()
+        w1_s = dt.datetime.combine(today, dt.time(12, 0)).replace(tzinfo=settings.tz).isoformat()
+        w1_e = dt.datetime.combine(today, dt.time(12, 10)).replace(tzinfo=settings.tz).isoformat()
+        w2_s = dt.datetime.combine(today, dt.time(12, 10)).replace(tzinfo=settings.tz).isoformat()
+        w2_e = dt.datetime.combine(today, dt.time(12, 20)).replace(tzinfo=settings.tz).isoformat()
+        p_ov_s = dt.datetime.combine(today, dt.time(12, 5)).replace(tzinfo=settings.tz).isoformat()
+        p_ov_e = dt.datetime.combine(today, dt.time(12, 15)).replace(tzinfo=settings.tz).isoformat()
+        p_ch_s = dt.datetime.combine(today, dt.time(8, 0)).replace(tzinfo=settings.tz).isoformat()
+        p_ch_e = dt.datetime.combine(today, dt.time(8, 15)).replace(tzinfo=settings.tz).isoformat()
 
         payload = {
             "step_start_dates": f"{w1_s}\n{w2_s}\n{p_ov_s}\n{p_ch_s}",
@@ -462,8 +462,8 @@ class TestIntegrationsRouter(EirTestCase):
         self.assertEqual(samples[0].value, Decimal("82.5"))
 
     def test_unified_daily_rollup_merges_scale_and_wearables(self) -> None:
-        today = dt.date.today()
-        t_morning = dt.datetime.combine(today, dt.time(7, 0)).replace(tzinfo=dt.timezone.utc)
+        today = dt.datetime.now(settings.tz).date()
+        t_morning = dt.datetime.combine(today, dt.time(7, 0)).replace(tzinfo=settings.tz)
         for sample_type, val, unit in (
             ("weight", "81.4", "kg"),
             ("body_fat_pct", "16.8", "%"),
@@ -482,10 +482,10 @@ class TestIntegrationsRouter(EirTestCase):
             )
         self.db.commit()
 
-        t_sleep_s = dt.datetime.combine(today, dt.time(0, 30)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t_sleep_e = dt.datetime.combine(today, dt.time(7, 0)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t_step_s = dt.datetime.combine(today, dt.time(8, 0)).replace(tzinfo=dt.timezone.utc).isoformat()
-        t_step_e = dt.datetime.combine(today, dt.time(8, 30)).replace(tzinfo=dt.timezone.utc).isoformat()
+        t_sleep_s = dt.datetime.combine(today, dt.time(0, 30)).replace(tzinfo=settings.tz).isoformat()
+        t_sleep_e = dt.datetime.combine(today, dt.time(7, 0)).replace(tzinfo=settings.tz).isoformat()
+        t_step_s = dt.datetime.combine(today, dt.time(8, 0)).replace(tzinfo=settings.tz).isoformat()
+        t_step_e = dt.datetime.combine(today, dt.time(8, 30)).replace(tzinfo=settings.tz).isoformat()
 
         res = self.client.post(
             "/integrations/apple-health/sync",
@@ -616,3 +616,31 @@ class TestIntegrationsRouter(EirTestCase):
         self.assertEqual(today_summary["total_sleep_hours"], 8.67)
         self.assertIsNone(yest_summary["sleep_duration_hours"])
         self.assertEqual(yest_summary["nap_count"], 0)
+
+    def test_withings_cross_midnight_utc_vs_nzdt_daily_rollup(self) -> None:
+        cases = (
+            ("2026-11-24T22:30:00+00:00", 81.6, "2026-11-24", "2026-11-25"),
+            ("2026-12-29T22:31:07+00:00", 82.3, "2026-12-29", "2026-12-30"),
+        )
+        for measured_at, weight_kg, utc_day, nzdt_day in cases:
+            with self.subTest(measured_at=measured_at):
+                res = self.client.post(
+                    "/integrations/withings/measurements",
+                    json={"measured_at": measured_at, "weight_kg": weight_kg},
+                )
+                self.assertEqual(res.status_code, 201)
+
+                nz_summary = self.client.get(f"/biometrics/daily/{nzdt_day}").json()
+                utc_summary = self.client.get(f"/biometrics/daily/{utc_day}").json()
+                self.assertEqual(float(nz_summary["latest_weight_kg"]), weight_kg)
+                self.assertIsNone(utc_summary["latest_weight_kg"])
+
+        measurements = self.db.scalars(
+            select(BiometricMeasurement).order_by(BiometricMeasurement.measured_at.asc())
+        ).all()
+        self.assertEqual(len(measurements), 2)
+        for m, (_, weight_kg, _, nzdt_day) in zip(measurements, cases):
+            self.assertIsNotNone(m.weight_kg)
+            self.assertEqual(float(m.weight_kg), weight_kg)
+            self.assertEqual(m.measured_at.tzinfo, dt.timezone.utc)
+            self.assertEqual(m.measured_at.astimezone(settings.tz).date().isoformat(), nzdt_day)

@@ -4,9 +4,12 @@ import datetime as dt
 from decimal import Decimal
 import unittest
 import uuid
+from zoneinfo import ZoneInfo
 
 from app.models import HealthSample
 from tests._harness import EirTestCase
+
+NZ_TZ = ZoneInfo("Pacific/Auckland")
 
 
 class TestDetectedWorkouts(EirTestCase):
@@ -18,7 +21,7 @@ class TestDetectedWorkouts(EirTestCase):
 
     def test_detected_workouts_clustering(self):
         target_d = dt.date(2026, 11, 5)
-        base_time = dt.datetime(2026, 11, 5, 19, 0, tzinfo=dt.timezone.utc)
+        base_time = dt.datetime(2026, 11, 5, 19, 0, tzinfo=NZ_TZ)
 
         # Ingest 90 minutes of simulated badminton: 19:00 to 20:30 (18 x 5-minute intervals)
         for m in range(0, 90, 5):
@@ -89,7 +92,7 @@ class TestDetectedWorkouts(EirTestCase):
 
     def test_detected_workouts_step_deduplication(self):
         target_d = dt.date(2026, 11, 5)
-        base_time = dt.datetime(2026, 11, 5, 12, 40, tzinfo=dt.timezone.utc)
+        base_time = dt.datetime(2026, 11, 5, 12, 40, tzinfo=NZ_TZ)
 
         # Ingest 30 minutes of simulated walk (6 x 5-minute intervals) with elevated HR
         for m in range(0, 30, 5):
@@ -159,7 +162,7 @@ class TestDetectedWorkouts(EirTestCase):
 
     def test_detected_workouts_walking_cadence(self):
         target_d = dt.date(2026, 11, 9)
-        base_time = dt.datetime(2026, 11, 9, 20, 30, tzinfo=dt.timezone.utc)
+        base_time = dt.datetime(2026, 11, 9, 20, 30, tzinfo=NZ_TZ)
 
         # Ingest 35 minutes of brisk walk (7 x 5-minute intervals)
         # Sub-threshold for energy (<20 kcal/5m) and HR (<120 bpm), but elevated cadence (320 steps/5m, HR 102 bpm)
@@ -220,7 +223,7 @@ class TestDetectedWorkouts(EirTestCase):
 
     def test_detected_workouts_gym_resistance(self):
         target_d = dt.date(2026, 11, 10)
-        base_time = dt.datetime(2026, 11, 10, 16, 0, tzinfo=dt.timezone.utc)
+        base_time = dt.datetime(2026, 11, 10, 16, 0, tzinfo=NZ_TZ)
 
         # Ingest 45 minutes of gym session (9 x 5-minute intervals)
         # Cyclic HR spikes: 135 bpm on working sets, 95 bpm during rest intervals
@@ -280,7 +283,7 @@ class TestDetectedWorkouts(EirTestCase):
 
     def test_detected_workouts_gym_with_warmup_jog(self):
         target_d = dt.date(2026, 11, 11)
-        base_time = dt.datetime(2026, 11, 11, 17, 0, tzinfo=dt.timezone.utc)
+        base_time = dt.datetime(2026, 11, 11, 17, 0, tzinfo=NZ_TZ)
 
         # Ingest 40 minutes: 10 min warmup jog (2 intervals @ 300 steps/5m) + 30 min lifting (6 intervals @ 30 steps/5m)
         for m in range(0, 40, 5):
@@ -340,7 +343,7 @@ class TestDetectedWorkouts(EirTestCase):
 
     def test_detected_workouts_rest_gap_splitting(self):
         target_d = dt.date(2026, 11, 12)
-        base_time = dt.datetime(2026, 11, 12, 14, 0, tzinfo=dt.timezone.utc)
+        base_time = dt.datetime(2026, 11, 12, 14, 0, tzinfo=NZ_TZ)
 
         # Block 1: 14:00 to 14:30 (6 intervals of active walking/cadence)
         for m in range(0, 30, 5):
@@ -454,7 +457,7 @@ class TestDetectedWorkouts(EirTestCase):
 
     def test_detected_workouts_treadmill_warmup_and_resistance_spikes(self):
         target_d = dt.date(2026, 11, 13)
-        base_time = dt.datetime(2026, 11, 13, 16, 0, tzinfo=dt.timezone.utc)
+        base_time = dt.datetime(2026, 11, 13, 16, 0, tzinfo=NZ_TZ)
 
         # 45 minutes total: 10 min treadmill warmup + 35 min heavy lifting with spikes up to 148 bpm
         for m in range(0, 45, 5):
@@ -512,7 +515,7 @@ class TestDetectedWorkouts(EirTestCase):
 
     def test_detected_workouts_swimming_detection(self):
         target_d = dt.date(2026, 11, 14)
-        base_time = dt.datetime(2026, 11, 14, 12, 50, tzinfo=dt.timezone.utc)
+        base_time = dt.datetime(2026, 11, 14, 12, 50, tzinfo=NZ_TZ)
 
         # Ingest 35 minutes of swimming (7 x 5-minute intervals)
         # Sustained elevated HR (135 bpm), high continuous energy (~25 kcal/5m),
@@ -576,7 +579,7 @@ class TestDetectedWorkouts(EirTestCase):
 
     def test_detected_workouts_swimming_transit_walk_separation(self):
         target_d = dt.date(2026, 11, 15)
-        base_time = dt.datetime(2026, 11, 15, 12, 50, tzinfo=dt.timezone.utc)
+        base_time = dt.datetime(2026, 11, 15, 12, 50, tzinfo=NZ_TZ)
 
         # Swim session: 12:50 to 13:25 (7 intervals)
         for m in range(0, 35, 5):
@@ -694,7 +697,7 @@ class TestDetectedWorkouts(EirTestCase):
 
     def test_detected_workouts_badminton_intermittent_games_not_gym(self):
         target_d = dt.date(2026, 11, 16)
-        base_time = dt.datetime(2026, 11, 16, 19, 0, tzinfo=dt.timezone.utc)
+        base_time = dt.datetime(2026, 11, 16, 19, 0, tzinfo=NZ_TZ)
 
         # 65 minutes total (13 intervals): games (400 steps) alternating with court bench rest (0 steps)
         # High sustained HR (avg 157 bpm, peak 176 bpm), overall cadence ~35 steps/min
@@ -830,7 +833,7 @@ class TestDetectedWorkouts(EirTestCase):
 
     def test_detected_workouts_badminton_with_cooldown_hr_tail(self):
         target_d = dt.date(2026, 11, 19)
-        base_time = dt.datetime(2026, 11, 19, 20, 15, tzinfo=dt.timezone.utc)
+        base_time = dt.datetime(2026, 11, 19, 20, 15, tzinfo=NZ_TZ)
 
         # 85 minutes total (17 intervals): 50 min of court rallies (4 burst slots >= 250 steps)
         # followed by 35 min post-match elevated HR cooldown tail with minimal steps,
