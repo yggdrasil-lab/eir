@@ -1,6 +1,6 @@
 """SQLAlchemy models for Eir health and biometric records."""
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 import uuid
 
@@ -11,6 +11,7 @@ from sqlalchemy import (
     Integer,
     Numeric,
     Text,
+    TypeDecorator,
     func,
     text,
 )
@@ -18,6 +19,30 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
+
+
+class UTCDateTime(TypeDecorator):
+    """Stores timezone-aware datetimes as UTC (naive UTC on SQLite, TIMESTAMPTZ on Postgres)."""
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_bind_param(self, value: datetime | None, dialect) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        utc_value = value.astimezone(timezone.utc)
+        if dialect.name == "sqlite":
+            return utc_value.replace(tzinfo=None)
+        return utc_value
+
+    def process_result_value(self, value: datetime | None, dialect) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
 
 
 def _uuid_pk() -> Mapped[uuid.UUID]:
@@ -28,12 +53,12 @@ class TimestampMixin:
     """The standard tail shared across tables."""
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now()
+        UTCDateTime(), nullable=False, server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+        UTCDateTime(), nullable=False, server_default=func.now(), onupdate=func.now()
     )
-    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     extra: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default="{}")
 
 
@@ -43,7 +68,7 @@ class BiometricMeasurement(TimestampMixin, Base):
     __tablename__ = "biometric_measurement"
 
     id: Mapped[uuid.UUID] = _uuid_pk()
-    measured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    measured_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
     source: Mapped[str] = mapped_column(Text, nullable=False)  # 'withings', 'apple_health', 'manual'
     weight_kg: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
     body_fat_pct: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
@@ -74,8 +99,8 @@ class HealthSample(TimestampMixin, Base):
     id: Mapped[uuid.UUID] = _uuid_pk()
     source: Mapped[str] = mapped_column(Text, nullable=False)  # 'apple_health'
     sample_type: Mapped[str] = mapped_column(Text, nullable=False)  # 'active_energy', 'step_count', 'heart_rate'
-    measured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    ended_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    measured_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
+    ended_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
     value: Mapped[Decimal] = mapped_column(Numeric(10, 4), nullable=False)
     unit: Mapped[str | None] = mapped_column(Text, nullable=True)
     external_id: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -106,7 +131,7 @@ class OAuthToken(TimestampMixin, Base):
     access_token: Mapped[str] = mapped_column(Text, nullable=False)
     refresh_token: Mapped[str] = mapped_column(Text, nullable=False)
     scope: Mapped[str | None] = mapped_column(Text, nullable=True)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
 
     __table_args__ = (
         Index(
@@ -132,7 +157,7 @@ class HealthFeedback(TimestampMixin, Base):
     tags: Mapped[list] = mapped_column(JSONB, nullable=False, server_default="[]")
     payload: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default="{}")
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-    logged_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    logged_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
 
     __table_args__ = (
         Index("health_feedback_date_idx", date.desc(), postgresql_where=text("deleted_at is null")),
