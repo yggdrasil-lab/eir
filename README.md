@@ -1,15 +1,25 @@
 # Eir
 
-Health, biometrics, and wearable telemetry service for the Yggdrasil homelab ecosystem.
+Health, biometrics, and wearable telemetry stack for the Yggdrasil homelab ecosystem. Ingests Withings and Apple Health metrics into PostgreSQL and exposes REST and MCP endpoints on the Gaia Docker Swarm.
 
-Named after Eir, the Norse goddess of healing and medical care, this service serves as the central hub for passive health telemetry, wearable integrations, and morning biometrics.
+## Services
 
-## Capabilities
+| Service | Image / Build | Port / Ingress | Purpose |
+| :--- | :--- | :--- | :--- |
+| `eir-api` | `./api` (`eir-api`) | `8000` (`aether-net`), `https://eir.${DOMAIN_NAME}/integrations` & `/mcp` | FastAPI telemetry ingestion, biometrics/feedback API, Kratos workout sync, and MCP server |
+| `eir-db` | `postgres:16-alpine` | `5432` (internal `aether-net`) | PostgreSQL time-series store for biometrics, health samples, OAuth tokens, and feedback |
 
-- **Withings Cloud Webhooks**: Morning weigh-ins, body composition (fat %, muscle mass, water %, bone mass), and subscription verification.
-- **Apple Watch & Apple Health (via iOS Shortcuts)**: Daily recovery vitals (HRV, resting heart rate, sleep stages, active energy) and automated workout sync.
-- **Time-Series Storage**: Canonical historical record of daily health and readiness metrics.
-- **Ecosystem Integration**:
-  - Exposes REST API and MCP endpoints for Hermes Agent and Antigravity.
-  - Feeds morning biometrics into daily briefing and Obsidian Second Brain logs.
-  - Supplies bodyweight context to Kratos for strength training calculations.
+## Prerequisites
+
+- External Docker Swarm overlay network `aether-net` and Swarm secret `eir_mcp_token`.
+- Reachable `kratos-api:8000` on `aether-net` for workout reconciliation.
+
+## Quick Deploy & Test
+
+- **Deploy**: Automated via `.github/workflows/deploy.yml` on push to `main` (deploys Swarm stack `eir` from `docker-compose.yml`).
+- **CI Tests**: `.github/workflows/test.yml` builds `./api` and runs `python -m tests -v` inside the test container.
+- **Host Runner**: `python3 .agents/plugins/court-of-odin/skills/forge-pr-workflow/scripts/run_eir_unit_tests.py`
+
+## Documentation
+
+- Canonical Stack Reference: [Areas/90-Infrastructure/Eir/Eir Stack.md](../../second-brain/Areas/90-Infrastructure/Eir/Eir%20Stack.md)
